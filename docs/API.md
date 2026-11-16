@@ -27,7 +27,9 @@
 | EditorDocument.configureCrop / previewCrop | 源 CGImage/像素 CGRect | 历史裁剪改变后从源图重建 image，不存历史图像副本 |
 | EditorDocument.copy / save / pin | closeAfter、asNewLocation → 异步 exportTask | 同步锁定，快照后后台渲染/编码/写盘；主线程更新状态、剪贴板/窗口 |
 | EditorDocument.undo / redo / deleteAnnotation | 无 / 标注 ID | 工具条、按键、读屏共用编辑历史；导出期间拒绝 |
-| PasteboardWriter.write | PNG Data、NSPasteboard、可选写入器 → Bool | 先完整备份，失败且无外部接管才恢复；超 64 MiB 拒绝清空 |
+| PasteboardWriter.write / writeResult | PNG Data、NSPasteboard、可选写入器 → Bool / Result<Void, ClipboardWriteFailure> | 兼容 Bool 入口；生产默认最多备份 64 MiB，备份失败不清空，写入失败且无接管才恢复 |
+| PasteboardSnapshot.capture / restore | NSPasteboard、最大备份字节 / 原 changeCount | MainActor 原始格式快照；仅排除 systemTranslated，不读取或计入其转换数据；保留 senderTranslated、非系统 promised、WPS/Qt 名称、空数据、多项目顺序及可写标记；原数据读取/恢复失败不得报告成功 |
+| ClipboardWriteFailure | accessDenied / backupUnavailable / backupTooLarge / changed / writeRejected / restoreFailed | 稳定英文内部分类；EditorDocument 映射本地化文案，保存后失败仍保留文件路径和编辑会话 |
 | PinnedImageController.pin | CGImage、AppModel → Bool | 最多八张内存贴图；导出期间禁止关闭或终止应用 |
 
 ## 偏好与格式

@@ -107,6 +107,12 @@
 "copy.success" = "已复制到剪贴板";
 "copy.failed" = "无法写入剪贴板，请重试。";
 "copy.failedAfterSave" = "截图已保存，但复制到剪贴板失败。";
+"copy.failedAfterSaveReason" = "截图已保存。%@";
+"copy.accessDenied" = "Feather 无权读取剪贴板进行备份，请在系统设置中允许剪贴板访问，或先保存截图。";
+"copy.backupUnavailable" = "暂时无法完整读取原剪贴板，已保留原内容。请重试或先保存截图。";
+"copy.backupTooLarge" = "原剪贴板备份超过 64 MiB，已保留原内容。请先保存截图。";
+"copy.changed" = "剪贴板被其他应用更新，已保留其新内容。请重试复制。";
+"copy.restoreFailed" = "复制失败，且无法完整恢复原剪贴板。当前截图仍保留，请先保存。";
 "save.success" = "截图已保存";
 "save.failed" = "保存失败：%@";
 "tool.rectangle" = "矩形";

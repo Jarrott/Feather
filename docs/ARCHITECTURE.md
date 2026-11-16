@@ -14,7 +14,7 @@ AppDelegate / AppModel → 菜单栏、快捷键、设置、SavedRegion
 ├── WindowCapturePicker：用户选择窗口，无缩略图预取
 ├── EditorDocument → 后台渲染/编码/写入 → 主线程输出状态
 │   ├── FeatherCore：坐标、历史、CoreText、PNG、文件名模板
-│   └── PasteboardWriter：备份、替换、条件恢复
+│   └── PasteboardWriter / PasteboardSnapshot：原始格式备份、替换、条件恢复
 └── PinnedImageController：最多八张内存贴图
 ```
 
@@ -26,6 +26,7 @@ AppDelegate / AppModel → 菜单栏、快捷键、设置、SavedRegion
 - 无标注 PNG 直接 ImageIO 编码原图；有标注时在源 RGB 色域合成一次。马赛克仅降采样指定区域，并尊重纯黑遮盖区域。
 - 贴图复用 `AnnotationRenderer.composite` 直接取得位图，不做 PNG 编解码往返；窗口设置 `hidesOnDeactivate = false`，切换应用仍可对照。
 - 剪贴板先准备新项目与最多 64 MiB 的原内容快照；备份失败即返回。写入失败后仅在 changeCount 未变化时恢复，避免覆盖其他应用的新内容。恢复是尽力而为，系统接口无跨进程原子事务。
+- PasteboardSnapshot 在 MainActor 使用 ApplicationServices 的 Pasteboard Manager 读取并恢复可见原始格式，兼容 AppKit 拒绝的 WPS/Qt 名称。先检查标记并排除 systemTranslated：这些格式由系统从原数据按需产生，读取可能触发不支持的图片转换，不能算成独立原数据；senderTranslated 与非系统 promised 格式仍完整读取。保留零字节数据与项目顺序，仅回写客户端可设置的格式标记；系统明确拒绝访问时停止，不能把原数据 nil 当空数据跳过。恢复每个格式前重新确认所有权，失败原因以稳定枚举返回，不记录或持久化剪贴板内容。
 
 ## 捕捉和会话
 

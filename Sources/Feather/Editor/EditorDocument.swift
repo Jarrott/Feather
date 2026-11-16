@@ -179,16 +179,18 @@ final class EditorDocument: NSObject, ObservableObject {
         }.value
         switch destination {
         case .copy:
-          guard PasteboardWriter.write(result.0, to: pasteboard) else {
-            error = L.text("copy.failed")
+          if case .failure(let failure) = PasteboardWriter.writeResult(result.0, to: pasteboard) {
+            error = Self.message(for: failure)
             return
           }
           status = L.text("copy.success")
         case .save:
           savedURL = result.1
           status = L.text("save.success")
-          if copyAfterSave, !PasteboardWriter.write(result.0, to: pasteboard) {
-            error = L.text("copy.failedAfterSave")
+          if copyAfterSave,
+            case .failure(let failure) = PasteboardWriter.writeResult(result.0, to: pasteboard)
+          {
+            error = L.format("copy.failedAfterSaveReason", Self.message(for: failure))
             return
           }
         case .pin:
@@ -205,8 +207,18 @@ final class EditorDocument: NSObject, ObservableObject {
     }
   }
 
-  /// 内核保持稳定英文错误，用户界面映射本地化；未知文件系统错误由系统本地化。
+  /// 将截图和剪贴板的稳定内部失败分类映射为本地化提示；未知文件系统错误由系统本地化。
   static func message(for error: Error) -> String {
+    if let failure = error as? ClipboardWriteFailure {
+      return switch failure {
+      case .accessDenied: L.text("copy.accessDenied")
+      case .backupUnavailable: L.text("copy.backupUnavailable")
+      case .backupTooLarge: L.text("copy.backupTooLarge")
+      case .changed: L.text("copy.changed")
+      case .writeRejected: L.text("copy.failed")
+      case .restoreFailed: L.text("copy.restoreFailed")
+      }
+    }
     guard let error = error as? ExportError else { return error.localizedDescription }
     return switch error {
     case .renderFailed: L.text("export.renderFailed")

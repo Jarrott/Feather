@@ -107,6 +107,12 @@
 "copy.success" = "Copied to clipboard";
 "copy.failed" = "Could not write to the clipboard. Please try again.";
 "copy.failedAfterSave" = "Capture saved, but copying to the clipboard failed.";
+"copy.failedAfterSaveReason" = "Capture saved. %@";
+"copy.accessDenied" = "Feather cannot read the clipboard for backup. Allow clipboard access in System Settings, or save the capture first.";
+"copy.backupUnavailable" = "The previous clipboard could not be fully read and has been preserved. Retry or save the capture first.";
+"copy.backupTooLarge" = "The previous clipboard exceeds the 64 MiB backup limit and has been preserved. Save the capture first.";
+"copy.changed" = "Another app updated the clipboard. Its new contents have been preserved. Retry copying.";
+"copy.restoreFailed" = "Copying failed and the previous clipboard could not be fully restored. Your capture is still open; save it first.";
 "save.success" = "Capture saved";
 "save.failed" = "Save failed: %@";
 "tool.rectangle" = "Rectangle";
